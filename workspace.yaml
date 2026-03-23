@@ -1,0 +1,88 @@
+# workspace.yaml — Tinkar/Komet/Komet-Desktop Workspace
+# ════════════════════════════════════════════════════════
+#
+# Java application stack workspace: knowledge architecture primitives,
+# persistent storage, knowledge editor, and desktop distribution.
+#
+# Bootstrap:
+#   git clone https://github.com/kec/tinkar-komet-desktop-ws.git
+#   cd tinkar-komet-desktop-ws
+#   mvn ike:init
+#   mvn clean install
+#
+# Convention: workspace repos use the `-ws` suffix.
+
+schema-version: "1.0"
+generated: 2026-03-22
+
+defaults:
+  branch: main
+
+component-types:
+  software:
+    description: "Java libraries and applications"
+    build-command: "mvn clean install"
+    checkpoint-mechanism: git-tag
+
+components:
+
+  # ── Core: Knowledge architecture ──────────────────────────────
+
+  tinkar-core:
+    type: software
+    description: >
+      Knowledge architecture primitives: STAMP coordinates, component
+      model, pattern definitions, entity store API, EL++ binding.
+    repo: https://github.com/ikmdev/tinkar-core.git
+    branch: feature/kec-jan-24
+    version: 1.73.0
+    groupId: dev.ikm.tinkar
+    depends-on: []
+
+  rocks-kb:
+    type: software
+    description: >
+      RocksDB-backed knowledge base implementation. Persistent storage
+      for Tinkar entities.
+    repo: https://github.com/ikmdev/rocks-kb.git
+    branch: feature/kec-rocks-jan-25
+    version: 1.73.0
+    groupId: dev.ikm.ike
+    depends-on:
+      - component: tinkar-core
+        relationship: build
+
+  # ── Application: Komet ────────────────────────────────────────
+
+  komet:
+    type: software
+    description: >
+      Knowledge graph editor. JavaFX application for authoring,
+      navigating, and validating knowledge content.
+    repo: https://github.com/ikmdev/komet.git
+    branch: main
+    version: 23
+    groupId: dev.ikm.komet
+    depends-on:
+      - component: tinkar-core
+        relationship: build
+      - component: rocks-kb
+        relationship: build
+
+  komet-desktop:
+    type: software
+    description: >
+      Desktop distribution of Komet via jlink. Produces
+      platform-specific installers.
+    repo: https://github.com/ikmdev/komet-desktop.git
+    branch: main
+    version: 23
+    groupId: dev.ikm.build
+    depends-on:
+      - component: komet
+        relationship: build
+
+groups:
+  core: [tinkar-core, rocks-kb]
+  app: [komet, komet-desktop]
+  all: [core, app]
